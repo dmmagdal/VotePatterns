@@ -106,7 +106,7 @@ def download_member_ideology_data() -> bool:
 		response.raise_for_status()
 		
 		# Save the CSV file
-		csv_path = f"data/member_ideologycsv"
+		csv_path = f"data/member_ideology.csv"
 		with open(csv_path, 'wb') as f:
 			f.write(response.content)
 		
@@ -278,6 +278,7 @@ def main():
 	print(f"Fetching members for Congress {CURRENT_CONGRESS}...")
 	house_members = fetch_congress_members("house", CURRENT_CONGRESS)
 	senate_members = fetch_congress_members("senate", CURRENT_CONGRESS)
+	download_member_ideology_data()
 	
 	if len(house_members) == 0:
 		print("No House members found for the current congress.")
