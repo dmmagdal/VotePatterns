@@ -1,0 +1,18 @@
+{
+  "house_118": {
+    "issue_votes": {
+      "other": {
+        "support": 0,
+        "oppose": 0,
+        "unknown": 537213
+      }
+    },
+    "ideology_scores": {},
+    "total_votes": 0
+  },
+  "senate_118": {
+    "issue_votes": {},
+    "ideology_scores": {},
+    "total_votes": 0
+  }
+}

@@ -1,0 +1,7 @@
+# System
+**/__pycache__/
+**/.DS_Store
+.vscode/
+
+# Data
+data/
