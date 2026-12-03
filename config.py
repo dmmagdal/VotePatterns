@@ -5,7 +5,13 @@ PROPUBLICA_API_KEY = "YOUR_API_KEY"  # Replace with your ProPublica API key
 
 # Congress Settings
 CURRENT_CONGRESS = 118  # Current Congress number
-MIN_CONGRESS = 103  # Minimum Congress number to fetch
+MIN_CONGRESS = 100  # Minimum Congress number to fetch
+
+# NOTE:
+# MIN_CONGRESS is 100 for polling the data individually for each Congress 
+# starting from the 100th Congress. This is because the data source 
+# (voteview.com) doesn't have that data. We'd have to pull from congress.gov
+# (and that API) if we want those records.
 
 # Data Directories
 DATA_DIR = "data"

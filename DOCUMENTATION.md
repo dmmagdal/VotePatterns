@@ -60,6 +60,37 @@ The project uses two primary data sources:
    - No API key required
    - Returns voting history for each member across multiple congresses
 
+#### VoteView Data Download Strategy
+
+The project downloads VoteView data individually by congress and chamber rather than using bulk downloads. This approach was chosen for several reasons:
+
+**Advantages of Individual Downloads:**
+- **Granular Control**: Process specific congresses/chambers independently
+- **Better Error Handling**: Failures don't stop the entire download process
+- **Progress Tracking**: Can see which congresses/chambers completed successfully
+- **Selective Reprocessing**: Can re-run specific congresses if needed
+- **Maintainability**: Easier to debug and maintain
+- **Storage Efficiency**: Only download what you need
+
+**Bulk Download Alternative:**
+VoteView also offers bulk download options at [https://voteview.com/past_data](https://voteview.com/past_data). The bulk downloads would be faster but have limitations:
+- All-or-nothing approach (download ALL data at once)
+- Much larger file sizes (gigabytes vs megabytes)
+- Requires additional parsing to separate by congress/chamber
+- Harder to process incrementally
+- More wasteful if only recent congresses are needed
+
+**Known Limitations:**
+VoteView only provides data for congresses 99 and above (approximately 1985-present). Attempting to download data for congresses below 99 will result in 404 errors. This is a limitation of the VoteView data source itself, not the download script.
+
+**Current Implementation:**
+The script downloads data using URLs in the format:
+```
+https://voteview.com/static/data/out/votes/H{congress}_votes.csv
+https://voteview.com/static/data/out/votes/S{congress}_votes.csv
+```
+Where H=House and S=Senate, and {congress} is the congress number (e.g., 118).
+
 ### Analysis Dimensions
 The system tracks voting patterns on 10 key issues:
 1. Abortion

@@ -264,20 +264,19 @@ def main():
     print(f"Saved {len(house_members)} House members and {len(senate_members)} Senate members.")
     
     # Process VoteView data for all congresses
+    branches = ["house", "senate"]
     for congress in range(CURRENT_CONGRESS, MIN_CONGRESS - 1, -1):
         print(f"\nProcessing Congress {congress}...")
+
+		# Download, process, and match votes for each chamber in the 
+		# current congress.
+        for chamber in branches:
+            if download_voteview_data(congress, chamber):
+                if process_voteview_data(congress, chamber):
+                    print(f"Processed {chamber.capitalize()} data for Congress {congress}")
+            match_votes_with_members(congress, chamber)
         
-        # Process House data
-        if download_voteview_data(congress, "house"):
-            if process_voteview_data(congress, "house"):
-                print(f"Processed House data for Congress {congress}")
-        
-        # Process Senate data
-        if download_voteview_data(congress, "senate"):
-            if process_voteview_data(congress, "senate"):
-                print(f"Processed Senate data for Congress {congress}")
-        
-        # Rate limiting
+        # Rate limiting.
         time.sleep(REQUEST_DELAY)
     
     print("\nData download complete!")
