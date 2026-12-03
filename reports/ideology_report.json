@@ -2,17 +2,29 @@
   "house_118": {
     "issue_votes": {
       "other": {
-        "support": 0,
+        "support": 293577,
         "oppose": 0,
-        "unknown": 537213
+        "unknown": 243636
       }
     },
-    "ideology_scores": {},
-    "total_votes": 0
+    "ideology_scores": {
+      "other": 1.0
+    },
+    "total_votes": 537213,
+    "vote_positions": {
+      "support": 293577,
+      "oppose": 0,
+      "unknown": 243636
+    }
   },
   "senate_118": {
     "issue_votes": {},
     "ideology_scores": {},
-    "total_votes": 0
+    "total_votes": 0,
+    "vote_positions": {
+      "support": 0,
+      "oppose": 0,
+      "unknown": 0
+    }
   }
 }

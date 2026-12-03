@@ -62,7 +62,7 @@ def categorize_vote(record: Dict[str, Any]) -> Tuple[str, str]:
     
     Args:
         record: Voting record
-    
+        
     Returns:
         Tuple of (issue_category, vote_position)
     """
@@ -75,13 +75,16 @@ def categorize_vote(record: Dict[str, Any]) -> Tuple[str, str]:
     issue_category = "other"
     
     # Determine vote position based on cast_code
+    # Cast codes from VoteView:
+    # 1 = Yea, 2 = Nay, 3 = Present, 4 = Not Voting, 5 = Announced, 6 = Pair
+    # We've also seen 7 and 9 in the data
     vote_position = "unknown"
-    if cast_code == 1:
+    if cast_code == "1":
         vote_position = "support"
-    elif cast_code == 0:
+    elif cast_code == "2":
         vote_position = "oppose"
-    elif cast_code == 6:
-        vote_position = "present"
+    elif cast_code in ["3", "4", "5", "6", "7", "9"]:
+        vote_position = "unknown"
     
     return issue_category, vote_position
 
@@ -92,7 +95,7 @@ def analyze_member_votes(voting_records: List[Dict[str, Any]]) -> Dict[str, Any]
     
     Args:
         voting_records: List of voting records
-    
+        
     Returns:
         Dictionary with analysis results
     """
@@ -114,10 +117,20 @@ def analyze_member_votes(voting_records: List[Dict[str, Any]]) -> Dict[str, Any]
             score = (support - oppose) / total
             ideology_scores[issue] = score
     
+    # Count total votes by position
+    total_support = sum(votes["support"] for votes in issue_votes.values())
+    total_oppose = sum(votes["oppose"] for votes in issue_votes.values())
+    total_unknown = sum(votes["unknown"] for votes in issue_votes.values())
+    
     return {
         "issue_votes": dict(issue_votes),
         "ideology_scores": ideology_scores,
-        "total_votes": sum(votes["support"] + votes["oppose"] for votes in issue_votes.values())
+        "total_votes": total_support + total_oppose + total_unknown,
+        "vote_positions": {
+            "support": total_support,
+            "oppose": total_oppose,
+            "unknown": total_unknown
+        }
     }
 
 
@@ -150,38 +163,64 @@ def visualize_ideology_scores(ideology_report: Dict[str, Any], output_dir: str =
     """
     os.makedirs(output_dir, exist_ok=True)
     
-    # Prepare data for visualization
+    # Prepare data for visualization - we have chamber/congress level data
     data = []
-    for member_id, analysis in ideology_report.items():
-        for issue, score in analysis["ideology_scores"].items():
+    for chamber_congress, analysis in ideology_report.items():
+        for issue, votes in analysis.get("issue_votes", {}).items():
             data.append({
-                "member_id": member_id,
+                "chamber_congress": chamber_congress,
                 "issue": issue,
-                "score": score
+                "support": votes.get("support", 0),
+                "oppose": votes.get("oppose", 0),
+                "unknown": votes.get("unknown", 0)
             })
+    
+    if not data:
+        print("No data to visualize - skipping visualizations")
+        return
     
     df = pd.DataFrame(data)
     
-    # Create heatmap
-    pivot_df = df.pivot_table(index="member_id", columns="issue", values="score")
+    # Create stacked bar chart of votes by issue
     plt.figure(figsize=(12, 8))
-    sns.heatmap(pivot_df, cmap="RdYlGn", center=0, annot=True, fmt=".1f")
-    plt.title("Ideology Scores by Issue")
+    
+    # Group by chamber_congress and issue
+    grouped = df.groupby(["chamber_congress", "issue"]).sum().reset_index()
+    
+    # Create a bar for each issue
+    issues = df["issue"].unique()
+    positions = range(len(issues))
+    
+    for i, chamber_congress in enumerate(df["chamber_congress"].unique()):
+        chamber_df = grouped[grouped["chamber_congress"] == chamber_congress]
+        
+        # Plot support, oppose, and unknown votes
+        plt.bar([p + i*0.3 for p in positions], chamber_df[chamber_df["issue"] == issues[0]]["support"], width=0.2, label=f"{chamber_congress} Support")
+        plt.bar([p + i*0.3 + 0.1 for p in positions], chamber_df[chamber_df["issue"] == issues[0]]["oppose"], width=0.2, label=f"{chamber_congress} Oppose")
+        plt.bar([p + i*0.3 + 0.2 for p in positions], chamber_df[chamber_df["issue"] == issues[0]]["unknown"], width=0.2, label=f"{chamber_congress} Unknown")
+    
+    plt.title("Votes by Issue and Chamber/Congress")
+    plt.xlabel("Issue")
+    plt.ylabel("Number of Votes")
+    plt.xticks([p + 0.15 for p in range(len(issues))], issues)
+    plt.legend()
     plt.tight_layout()
-    plt.savefig(os.path.join(output_dir, "ideology_heatmap.png"))
+    plt.savefig(os.path.join(output_dir, "votes_by_issue.png"))
     plt.close()
     
-    # Create box plots for each issue
-    for issue in KEY_ISSUES.keys():
-        issue_data = df[df["issue"] == issue]
-        if not issue_data.empty:
-            plt.figure(figsize=(8, 6))
-            sns.boxplot(x="score", data=issue_data)
-            plt.title(f"Ideology Distribution - {issue.replace('_', ' ').title()}")
-            plt.xlabel("Ideology Score")
-            plt.tight_layout()
-            plt.savefig(os.path.join(output_dir, f"{issue}_distribution.png"))
-            plt.close()
+    # Create pie chart of vote positions
+    plt.figure(figsize=(10, 6))
+    total_support = df["support"].sum()
+    total_oppose = df["oppose"].sum()
+    total_unknown = df["unknown"].sum()
+    
+    plt.pie([total_support, total_oppose, total_unknown], 
+            labels=["Support", "Oppose", "Unknown"],
+            autopct='%1.1f%%')
+    plt.title("Overall Vote Positions Distribution")
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, "vote_positions_pie.png"))
+    plt.close()
     
     print(f"Visualizations saved to {output_dir}")
 
