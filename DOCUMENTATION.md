@@ -9,20 +9,12 @@ This project analyzes voting patterns of US politicians in Congress (House and S
 ```
 congressional-analysis/
 ├── download.py              # Main data download script
-├── analyze.py               # Voting pattern analysis script
-├── scrape_fallback.py       # Web scraper fallback
-├── config.py                # Configuration file
 ├── requirements.txt         # Python dependencies
-├── run_analysis.py          # Main pipeline runner
-├── test_analysis.py         # Test suite
 ├── README.md                # Project documentation
-├── data/                    # Downloaded data directory
-│   ├── house_members.json   # House member data
-│   ├── senate_members.json  # Senate member data
-│   └── votes_*.json         # Voting records
-└── reports/                 # Analysis outputs
-    ├── ideology_report.json # Ideology analysis
-    └── visualizations/       # Charts and graphs
+└── data/                    # Downloaded data directory
+    ├── house_members.json   # House member data
+    ├── senate_members.json  # Senate member data
+    └── votes_*.json         # Voting records
 ```
 
 ## Data Flow
@@ -32,17 +24,6 @@ congressional-analysis/
    - Downloads voting records across all available congresses
    - Enriches records with bill details
    - Saves data to JSON files
-
-2. **Data Analysis** (`analyze.py`)
-   - Loads voting data from files
-   - Categorizes votes by key issues
-   - Calculates ideology scores
-   - Generates visual reports
-
-3. **Visualization** (`analyze.py`)
-   - Creates heatmaps of ideology scores
-   - Generates distribution charts
-   - Saves visualizations to reports directory
 
 ## Key Features
 
@@ -91,33 +72,6 @@ https://voteview.com/static/data/out/votes/S{congress}_votes.csv
 ```
 Where H=House and S=Senate, and {congress} is the congress number (e.g., 118).
 
-### Analysis Dimensions
-The system tracks voting patterns on 10 key issues:
-1. Abortion
-2. Gun control
-3. Climate change
-4. Healthcare
-5. Taxes
-6. Immigration
-7. Criminal justice
-8. LGBTQ rights
-9. Military
-10. Education
-
-### Ideology Scoring
-Each member receives a score from -1 (fully opposing) to 1 (fully supporting) on each issue, calculated as:
-```
-score = (support_votes - oppose_votes) / total_votes
-```
-
-## Configuration
-
-Edit `config.py` to customize:
-- API endpoints
-- Congress ranges to analyze
-- Request rate limiting
-- Key issues to track
-
 ## Running the Analysis
 
 ### Quick Start
@@ -133,37 +87,7 @@ python run_analysis.py
 ```bash
 # Download data only
 python download.py
-
-# Analyze data only
-python analyze.py
-
-# Run tests
-python test_analysis.py
 ```
-
-## Output Interpretation
-
-### Ideology Report
-The `ideology_report.json` contains:
-- Member ID mapping
-- Issue-specific vote counts
-- Calculated ideology scores
-- Total votes analyzed
-
-### Visualizations
-- **Heatmap**: Shows ideology scores across all issues for all members
-- **Distribution charts**: Shows vote distribution for each issue
-
-## Customization
-
-### Adding New Issues
-1. Edit `KEY_ISSUES` in `config.py`
-2. Add keywords that identify related bills
-3. Run analysis again
-
-### Adjusting Time Range
-1. Update `CURRENT_CONGRESS` and `MIN_CONGRESS` in `config.py`
-2. Run download script
 
 ## Troubleshooting
 
@@ -176,11 +100,6 @@ The `ideology_report.json` contains:
 - Some older congresses may have incomplete data
 - The system skips missing records automatically
 - Check the console output for warnings
-
-### Visualization Errors
-- Ensure matplotlib and seaborn are installed
-- Check that data files exist before running analysis
-- Verify that JSON files are valid
 
 ## Future Enhancements
 
