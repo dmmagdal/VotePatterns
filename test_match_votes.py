@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""
-Test script to verify the match_votes_with_members function.
-"""
+"""Test script to verify the match_votes_with_members function."""
 
 import json
 import os
@@ -17,39 +15,44 @@ def test_match_votes():
     print("Testing match_votes_with_members function...")
     
     # Test with House data for Congress 118
-    result = match_votes_with_members(congress=118, chamber='house')
+    success = match_votes_with_members(118, 'house')
     
-    if result:
-        print("✓ Matching function executed successfully")
+    if success:
+        print("✓ Successfully matched votes with members for House 118")
         
         # Verify the output file was created
         output_path = "data/matched_house_118.json"
         if os.path.exists(output_path):
             print(f"✓ Output file created: {output_path}")
             
-            # Check the content
+            # Check a sample of the data
             with open(output_path, 'r') as f:
                 data = json.load(f)
             
-            print(f"✓ Matched votes count: {len(data)}")
+            print(f"✓ Matched {len(data)} votes")
             
+            # Check if bill descriptions are included
             if len(data) > 0:
-                print("✓ Sample vote data:")
                 sample = data[0]
-                print(f"  - Congress: {sample.get('congress', 'N/A')}")
-                print(f"  - Chamber: {sample.get('chamber', 'N/A')}")
-                print(f"  - Roll Number: {sample.get('rollnumber', 'N/A')}")
-                print(f"  - ICPSR: {sample.get('icpsr', 'N/A')}")
-                print(f"  - Cast Code: {sample.get('cast_code', 'N/A')}")
-                print(f"  - Prob: {sample.get('prob', 'N/A')}")
-            
-            return True
+                has_desc = 'vote_desc' in sample and sample['vote_desc']
+                has_question = 'vote_question' in sample and sample['vote_question']
+                has_bill = 'bill_number' in sample and sample['bill_number']
+                
+                print(f"✓ Sample vote has:")
+                print(f"  - Bill number: {has_bill}")
+                print(f"  - Vote description: {has_desc}")
+                print(f"  - Vote question: {has_question}")
+                
+                if has_desc:
+                    print(f"  - Description preview: {sample['vote_desc'][:100]}...")
         else:
             print(f"✗ Output file not found: {output_path}")
             return False
     else:
-        print("✗ Matching function failed")
+        print("✗ Failed to match votes with members")
         return False
+    
+    return True
 
 if __name__ == "__main__":
     success = test_match_votes()

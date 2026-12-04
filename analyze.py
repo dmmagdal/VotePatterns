@@ -58,7 +58,7 @@ def load_voting_data(data_dir: str = "data") -> Dict[str, List[Dict[str, Any]]]:
 
 def categorize_vote(record: Dict[str, Any]) -> Tuple[str, str]:
     """
-    Categorize a vote based on the roll number and issue keywords.
+    Categorize a vote based on the bill description and issue keywords.
     
     Args:
         record: Voting record
@@ -66,13 +66,17 @@ def categorize_vote(record: Dict[str, Any]) -> Tuple[str, str]:
     Returns:
         Tuple of (issue_category, vote_position)
     """
-    roll_number = record.get("rollnumber", 0)
     cast_code = record.get("cast_code", "")
     
-    # For VoteView data, we can't categorize by issue from the data alone
-    # So we'll use a simplified approach based on the roll number
-    # This is a placeholder - in a real implementation, you'd need bill details
+    # Get bill description from record (should be added during matching)
+    vote_desc = record.get("vote_desc", "").lower()
+    
+    # Categorize by issue based on description
     issue_category = "other"
+    for issue, keywords in KEY_ISSUES.items():
+        if any(keyword in vote_desc for keyword in keywords):
+            issue_category = issue
+            break
     
     # Determine vote position based on cast_code
     # Cast codes from VoteView:
