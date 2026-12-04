@@ -8,6 +8,7 @@ This project analyzes voting patterns of US politicians in Congress (House and S
 - Analyzes voting patterns on key issues
 - Identifies ideological tendencies beyond party lines
 - Generates visual reports
+- Jupyter Notebook support for interactive data exploration
 
 ## Setup
 
@@ -26,20 +27,32 @@ python download.py
 ```
 
 This will:
-- Fetch current members of Congress (House and Senate)
-- Download voting records for all available congresses
-- Enrich voting records with bill details
+- Fetch current members of Congress (House and Senate) from congress-legislators
+- Download voting records for all available congresses from VoteView
 - Save data to the `data/` directory
 
 ## Data Sources
 
-- Voteview: https://voteview.com/
-- GovTrack: https://www.govtrack.us/developers
-- Congress.gov: https://www.congress.gov/developers
+- VoteView: https://voteview.com/
+- Congress Legislators: https://unitedstates.github.io/congress-legislators/
 
 ## Output
 
 - `data/`: Contains raw voting data
+
+## Jupyter Notebook Support
+
+This project includes Jupyter Notebook support for interactive data exploration and visualization. Launch Jupyter with:
+
+```bash
+jupyter notebook
+```
+
+Or use Jupyter Lab for a more advanced interface:
+
+```bash
+jupyter lab
+```
 
 ## License
 

@@ -9,21 +9,24 @@ This project analyzes voting patterns of US politicians in Congress (House and S
 ```
 congressional-analysis/
 ├── download.py              # Main data download script
+├── config.py                # Configuration file
 ├── requirements.txt         # Python dependencies
 ├── README.md                # Project documentation
 └── data/                    # Downloaded data directory
-    ├── house_members.json   # House member data
-    ├── senate_members.json  # Senate member data
-    └── votes_*.json         # Voting records
+    ├── all_rollcalls.csv    # Roll call data from VoteView
+    ├── all_votes.csv        # Voting records from VoteView
+    ├── all_members.csv      # Member data from VoteView
+    ├── committees-historical.json  # Historical committee data
+    ├── legislators-current.json      # Current legislator data
+    └── committee-membership-current.json  # Current committee membership data
 ```
 
 ## Data Flow
 
 1. **Data Collection** (`download.py`)
-   - Fetches current members of Congress
-   - Downloads voting records across all available congresses
-   - Enriches records with bill details
-   - Saves data to JSON files
+   - Fetches current members of Congress from congress-legislators
+   - Downloads voting records across all available congresses from VoteView
+   - Saves data to CSV and JSON files
 
 ## Key Features
 
@@ -37,40 +40,19 @@ The project uses two primary data sources:
    - Returns current members of House and Senate with biographical and term information
 
 2. **VoteView** - Provides historical voting records for members of Congress
-   - Source: `https://voteview.com/past_data`
+   - Source: `https://voteview.com/static/data/out`
    - No API key required
    - Returns voting history for each member across multiple congresses
 
-#### VoteView Data Download Strategy
+### Current Implementation:
 
-The project downloads VoteView data individually by congress and chamber rather than using bulk downloads. This approach was chosen for several reasons:
-
-**Advantages of Individual Downloads:**
-- **Granular Control**: Process specific congresses/chambers independently
-- **Better Error Handling**: Failures don't stop the entire download process
-- **Progress Tracking**: Can see which congresses/chambers completed successfully
-- **Selective Reprocessing**: Can re-run specific congresses if needed
-- **Maintainability**: Easier to debug and maintain
-- **Storage Efficiency**: Only download what you need
-
-**Bulk Download Alternative:**
-VoteView also offers bulk download options at [https://voteview.com/past_data](https://voteview.com/past_data). The bulk downloads would be faster but have limitations:
-- All-or-nothing approach (download ALL data at once)
-- Much larger file sizes (gigabytes vs megabytes)
-- Requires additional parsing to separate by congress/chamber
-- Harder to process incrementally
-- More wasteful if only recent congresses are needed
-
-**Known Limitations:**
-VoteView only provides data for congresses 99 and above (approximately 1985-present). Attempting to download data for congresses below 99 will result in 404 errors. This is a limitation of the VoteView data source itself, not the download script.
-
-**Current Implementation:**
-The script downloads data using URLs in the format:
-```
-https://voteview.com/static/data/out/votes/H{congress}_votes.csv
-https://voteview.com/static/data/out/votes/S{congress}_votes.csv
-```
-Where H=House and S=Senate, and {congress} is the congress number (e.g., 118).
+The script downloads data using the following URLs:
+- `https://voteview.com/static/data/out/rollcalls/HSall_rollcalls.csv`
+- `https://voteview.com/static/data/out/votes/HSall_votes.csv`
+- `https://voteview.com/static/data/out/members/HSall_members.csv`
+- `https://unitedstates.github.io/congress-legislators/committees-historical.json`
+- `https://unitedstates.github.io/congress-legislators/legislators-current.json`
+- `https://unitedstates.github.io/congress-legislators/committee-membership-current.json`
 
 ## Running the Analysis
 
@@ -79,35 +61,9 @@ Where H=House and S=Senate, and {congress} is the congress number (e.g., 118).
 # Install dependencies
 pip install -r requirements.txt
 
-# Run full analysis
-python run_analysis.py
-```
-
-### Manual Steps
-```bash
-# Download data only
+# Run data download
 python download.py
 ```
-
-## Troubleshooting
-
-### API Rate Limiting
-- The system includes a delay between requests
-- Adjust `REQUEST_DELAY` in `config.py` if needed
-- Consider using the fallback scraper for large downloads
-
-### Missing Data
-- Some older congresses may have incomplete data
-- The system skips missing records automatically
-- Check the console output for warnings
-
-## Future Enhancements
-
-1. **Enhanced Issue Detection**: Use NLP to categorize bills automatically
-2. **Historical Trends**: Track ideology changes over time
-3. **Comparison Tools**: Compare members side-by-side
-4. **Interactive Dashboard**: Web interface for exploring results
-5. **Export Formats**: CSV, Excel, and database outputs
 
 ## Jupyter Notebook Support
 
@@ -130,12 +86,30 @@ jupyter lab
 
 The notebook will open in your default web browser. You can then create new notebooks or open existing ones to work with the congressional data.
 
-**Note**: Jupyter Notebook is installed via pip in the conda environment. If you encounter any issues with Jupyter, ensure that:
+**Note**: Jupyter Notebook is installed via pip in the environment. If you encounter any issues with Jupyter, ensure that:
 - The environment is activated before launching Jupyter
 - You have the latest version of Jupyter installed
 - Your web browser supports modern JavaScript
 
 For more information on using Jupyter Notebook, see the [official documentation](https://jupyter.org/documentation).
+
+## Configuration
+
+The project uses a `config.py` file to manage settings:
+
+- **API Keys**: Configuration for any required API keys
+- **Congress Settings**: Current and minimum congress numbers to fetch
+- **Data Directories**: Paths for data and reports storage
+- **Key Issues**: List of issues to track with associated keywords
+- **Rate Limiting**: Settings for request delays and retries
+
+## Future Enhancements
+
+1. **Enhanced Issue Detection**: Use NLP to categorize bills automatically
+2. **Historical Trends**: Track ideology changes over time
+3. **Comparison Tools**: Compare members side-by-side
+4. **Interactive Dashboard**: Web interface for exploring results
+5. **Export Formats**: CSV, Excel, and database outputs
 
 ## Contributing
 
@@ -153,4 +127,4 @@ For issues or questions:
 
 ---
 
-Last updated: November 2026
+Last updated: December 2026
