@@ -6,22 +6,14 @@ This script fetches:
 2. Voting records for each member across all available years from VoteView
 """
 
+from datetime import datetime
+import json
 import os
 import requests
-import json
-import time
-import zipfile
-import io
-from datetime import datetime
 from typing import List, Dict, Any
-import config
 
-# Constants
-CURRENT_CONGRESS = config.CURRENT_CONGRESS
-MIN_CONGRESS = config.MIN_CONGRESS
-REQUEST_DELAY = config.REQUEST_DELAY
 
-# VoteView Data URLs
+# Data URLs.
 VOTEVIEW_BASE_URL = "https://voteview.com/static/data/out"
 UNITEDSTATES_BASE_URL = "https://unitedstates.github.io/congress-legislators"
 
@@ -73,6 +65,10 @@ def download_voteview_data(data_dir: str) -> bool:
 	success &= download_file(f"{VOTEVIEW_BASE_URL}/rollcalls/HSall_rollcalls.csv", f"{data_dir}/all_rollcalls.csv")
 	success &= download_file(f"{VOTEVIEW_BASE_URL}/votes/HSall_votes.csv", f"{data_dir}/all_votes.csv")
 	success &= download_file(f"{VOTEVIEW_BASE_URL}/members/HSall_members.csv", f"{data_dir}/all_members.csv")
+
+	# https://voteview.com/static/data/out/members/HSall_members.csv
+	# https://voteview.com/static/data/out/votes/HSall_votes.csv
+	# https://voteview.com/static/data/out/rollcalls/HSall_rollcalls.csv
 	
 	return success
 
@@ -92,7 +88,12 @@ def download_unitedstates_data(data_dir: str) -> bool:
 	success = True
 	success &= download_file(f"{UNITEDSTATES_BASE_URL}/committees-historical.json", f"{data_dir}/committees-historical.json")
 	success &= download_file(f"{UNITEDSTATES_BASE_URL}/legislators-current.json", f"{data_dir}/legislators-current.json")
-	
+	success &= download_file(f"{UNITEDSTATES_BASE_URL}/committee-membership-current.json", f"{data_dir}/committee-membership-current.json")
+
+	# https://unitedstates.github.io/congress-legislators/committee-membership-current.json
+	# https://unitedstates.github.io/congress-legislators/committees-historical.json
+	# https://unitedstates.github.io/congress-legislators/legislators-current.json
+
 	return success
 
 
