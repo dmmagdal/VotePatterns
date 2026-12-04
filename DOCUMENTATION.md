@@ -9,7 +9,6 @@ This project analyzes voting patterns of US politicians in Congress (House and S
 ```
 congressional-analysis/
 ├── download.py              # Main data download script
-├── config.py                # Configuration file
 ├── requirements.txt         # Python dependencies
 ├── README.md                # Project documentation
 └── data/                    # Downloaded data directory
